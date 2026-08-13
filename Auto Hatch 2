@@ -1,0 +1,304 @@
+-- ============================================
+-- SETTINGS (must be first so GUI callbacks can reference it)
+-- ============================================
+
+Settings = {
+    DeleteClientUpdater = true,
+    Tier = "Tier 17",
+    Whitelist = {
+        "Mortuus",            -- tier 12
+        "1NE", "ZER0",        -- tier 14
+        "Domortuus",          -- tier 15
+        "C0RE", "C0RE SH0CK", "Cyborg Dominus", -- tier 16
+        "Dominus Huge",       -- tier 17
+        "Agony",              -- tier 18
+        "Randolph",           -- christmas tier 3 & 4
+        "Giant Penguin",      -- christmas tier 4
+    }
+}
+
+local Lib = {
+    [77002]='Festive Dragon',[9004]='Wavy Cheeta',[7004]='Dragon',[8004]='Demon',[5004]='Bat',
+    [6004]='Ladybug',[3004]='Pig',[4004]='Seal',[1004]='Lamb',[2004]='Mouse',
+    [16012]='Cyborg Dominus',[16009]='Cyborg Demon',[77003]='Snow Spike',[15005]='Green Gummy Bear',
+    [13007]='Space Dragon',[10004]='Electric Slime',[66002]='Zombie Dog',[15006]='Yellow Gummy Bear',
+    [15008]='Rainbow',[16002]='Cyborg Dog',[12003]='Angel',[13001]='Alien',[15009]='Dark Candy Corn',
+    [17003]='Dominus Noob',[66003]='Spider',[12007]='Mortuus',[12005]='Ice Queen',
+    [11004]='Lava Watermelon',[76004]='Festive Racoon',[66004]='Pumpkin',[16006]='Red Space Ranger',
+    [16001]='Cyborg Cat',[11002]='Sherbert',[76001]='Festive Cat',[66001]='Zombie Cat',
+    [79003]='Giant Penguin',[15007]='Cookie',[1001]='Cat',[3001]='Dalmatian',[2001]='Brown Cat',
+    [5001]='Owl',[4001]='Koala',[7001]='Watermelon',[6001]='Cheeta',[9001]='Fantasy Dragon',
+    [8001]='Bomb',[66006]='Ghostdeeri',[12004]='Fire King',[90003]='Red Snake',[78002]='Gingerbread',
+    [17006]='Dominus Damnee',[10003]='Lava Turtle',[15001]='Candy Cane',[18002]='Spike',
+    [17009]='Dominus Huge',[14005]='Space Bear',[2005]='White Bunny',[1005]='Orange Cat',
+    [10002]='Lava Dalmatian',[8005]='Cyclops',[9005]='Wavy Tiger',[4005]='Racoon',[3005]='Panda',
+    [13004]='Space Cat',[5005]='Bee',[18006]='Agony',[18001]='Aesthetic Cat',[13002]='Puffer',
+    [10001]='Lava Zebra',[17007]='Dominus Rainbow',[90001]='BIG Maskot',[11005]='Wavy Bee',
+    [10006]='Dominus Messor',[14004]='Space Cyclops',[17001]='Dominus Pumpkin',[12002]='Reaper',
+    [2002]='White Cat',[3002]='Bear',[4002]='Crocodile',[5002]='Monkey',[6002]='Tiger',
+    [7002]='Yeti',[8002]='Ghost',[9002]='Cherry Bomb',[11006]='Unicorn',[90010]='Huge Cat',
+    [15004]='Green Lollipop',[16011]='C0RE SH0CK',[90008]='Noob',[1002]='Dog',[12006]='Immortuos',
+    [90009]='Love Cat',[14009]='1NE',[76002]='Festive Dog',[90006]='Dominus Partner',
+    [90005]='Wavy Snake',[16004]='Cyborg',[90004]='Purple Snake',[10008]='Dominus Empyreus',
+    [90002]='Green Snake',[79002]='Festive C0RE',[13003]='Wooga',[79001]='Festive Immortuos',
+    [78005]='Randolph',[78004]='Festive Dominus',[12001]='Tank',[78003]='Reindeer',
+    [78001]='Festive Ame Damnee',[18004]='Chimera',[77001]='Festive Seal',[13005]='Space Dog',
+    [76003]='Festive Bunny',[90007]='Love Dog',[66010]='Skeleton Ghost',[66009]='Willow Wisp Green',
+    [66008]='Willow Wisp',[66007]='Sorrow',[66005]='Skeleton',[18005]='Hydra',[77004]='Ice Spike',
+    [18003]='Magic Fox',[17008]='Dominus Electric',[17005]='Dominus HeadStack',[13006]='Space Bunny',
+    [16005]='Space Ranger',[17002]='Dominus Cherry',[16010]='C0RE',[16008]='RoVer',
+    [16007]='Friendly Cyborg',[17004]='Dominus Wavy',[14002]='HeadStack',[16003]='Computer',
+    [15011]='Domortuus',[15010]='Ame Damnee',[15003]='Red Lollipop',[15002]='Candy Corn',
+    [10007]='Dominus Frigidus',[14008]='ZER0',[6003]='Zebra',[5003]='Turtle',[4003]='Platypus',
+    [3003]='Polar Bear',[2003]='White Dog',[1003]='Bunny',[14007]='Dark Saturn',[10005]='Electric Ghost',
+    [14006]='Saturn',[14003]='Space Owl',[14001]='Revurse',[11003]='Robot',[11001]='Zombie',
+    [9003]='Wavy Zebra',[8003]='Cherry Monkey',[7003]='Slime',[5042847]='Pet Cloner',
+    [14001]='Revurse',[16008]='RoVer',[14009]='1NE',[14008]='ZER0',
+}
+
+isWhitelisted = function(id)
+    local name = Lib[tonumber(id)]
+    if not name then return false end
+    return table.find(Settings.Whitelist, name) ~= nil
+end
+
+GetStats = function()
+    return workspace.__REMOTES.Core["Get Other Stats"]:InvokeServer()[game.Players.LocalPlayer.Name]
+end
+
+-- ============================================
+-- GUI
+-- ============================================
+
+local Players = game:GetService("Players")
+local Player = Players.LocalPlayer
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Parent = Player.PlayerGui
+ScreenGui.Name = "Auto Hatch UI"
+
+local MainFrame = Instance.new("Frame")
+MainFrame.Parent = ScreenGui
+MainFrame.Size = UDim2.new(0, 300, 0, 480)
+MainFrame.Position = UDim2.new(0.5, -150, 0.5, -240)
+MainFrame.BackgroundColor3 = Color3.fromRGB(30, 30, 40)
+MainFrame.BorderSizePixel = 0
+MainFrame.Active = true
+MainFrame.Draggable = true
+Instance.new("UICorner", MainFrame).CornerRadius = UDim.new(0, 12)
+
+-- Title bar
+local Title = Instance.new("TextLabel")
+Title.Parent = MainFrame
+Title.Size = UDim2.new(1, 0, 0, 40)
+Title.BackgroundColor3 = Color3.fromRGB(40, 40, 55)
+Title.Text = "Pet Farm Control"
+Title.TextColor3 = Color3.fromRGB(255, 255, 255)
+Title.TextSize = 18
+Title.Font = Enum.Font.GothamBold
+Title.BorderSizePixel = 0
+Instance.new("UICorner", Title).CornerRadius = UDim.new(0, 12)
+
+local CloseButton = Instance.new("TextButton")
+CloseButton.Parent = MainFrame
+CloseButton.Size = UDim2.new(0, 28, 0, 28)
+CloseButton.Position = UDim2.new(1, -33, 0, 6)
+CloseButton.BackgroundColor3 = Color3.fromRGB(200, 50, 50)
+CloseButton.Text = "X"
+CloseButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+CloseButton.TextSize = 14
+CloseButton.Font = Enum.Font.GothamBold
+CloseButton.BorderSizePixel = 0
+Instance.new("UICorner", CloseButton).CornerRadius = UDim.new(0, 6)
+CloseButton.MouseButton1Click:Connect(function() ScreenGui:Destroy() end)
+
+-- "Select Tier" label showing current selection
+local TierLabel = Instance.new("TextLabel")
+TierLabel.Parent = MainFrame
+TierLabel.Size = UDim2.new(1, -20, 0, 22)
+TierLabel.Position = UDim2.new(0, 10, 0, 46)
+TierLabel.BackgroundTransparency = 1
+TierLabel.Text = "Tier: " .. Settings.Tier
+TierLabel.TextColor3 = Color3.fromRGB(0, 200, 255)
+TierLabel.TextSize = 13
+TierLabel.Font = Enum.Font.GothamBold
+TierLabel.TextXAlignment = Enum.TextXAlignment.Left
+
+-- Scrolling frame that holds all tier buttons — always visible, no dropdown
+local TierScroll = Instance.new("ScrollingFrame")
+TierScroll.Parent = MainFrame
+TierScroll.Size = UDim2.new(1, -20, 0, 260)
+TierScroll.Position = UDim2.new(0, 10, 0, 72)
+TierScroll.BackgroundColor3 = Color3.fromRGB(22, 22, 32)
+TierScroll.BorderSizePixel = 0
+TierScroll.ScrollBarThickness = 5
+TierScroll.ScrollBarImageColor3 = Color3.fromRGB(0, 150, 200)
+TierScroll.CanvasSize = UDim2.new(0, 0, 0, 0)
+TierScroll.ClipsDescendants = true
+Instance.new("UICorner", TierScroll).CornerRadius = UDim.new(0, 8)
+
+local Tiers = {}
+for i = 1, 18 do table.insert(Tiers, "Tier " .. i) end
+for i = 1, 4 do table.insert(Tiers, "Christmas Tier " .. i) end
+
+local BTN_H, PAD = 30, 4
+local allTierButtons = {}
+local yOff = PAD
+
+for _, tier in ipairs(Tiers) do
+    local btn = Instance.new("TextButton")
+    btn.Parent = TierScroll
+    btn.Size = UDim2.new(1, -12, 0, BTN_H)
+    btn.Position = UDim2.new(0, 6, 0, yOff)
+    btn.BorderSizePixel = 0
+    btn.Text = tier
+    btn.TextSize = 13
+    btn.Font = Enum.Font.GothamMedium
+    Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 6)
+
+    -- default vs selected colour
+    local function setSelected(sel)
+        btn.BackgroundColor3 = sel and Color3.fromRGB(0, 150, 200) or Color3.fromRGB(40, 40, 58)
+        btn.TextColor3      = sel and Color3.fromRGB(255, 255, 255) or Color3.fromRGB(190, 190, 190)
+    end
+    setSelected(tier == Settings.Tier)
+    allTierButtons[tier] = setSelected
+
+    btn.MouseButton1Click:Connect(function()
+        -- deselect all, select this
+        for t, fn in pairs(allTierButtons) do fn(t == tier) end
+        Settings.Tier = tier
+        TierLabel.Text = "Tier: " .. tier
+    end)
+
+    yOff = yOff + BTN_H + PAD
+end
+TierScroll.CanvasSize = UDim2.new(0, 0, 0, yOff + PAD)
+
+-- Divider
+local Divider = Instance.new("Frame")
+Divider.Parent = MainFrame
+Divider.Size = UDim2.new(1, -20, 0, 1)
+Divider.Position = UDim2.new(0, 10, 0, 340)
+Divider.BackgroundColor3 = Color3.fromRGB(55, 55, 70)
+Divider.BorderSizePixel = 0
+
+-- Delete Client Updater toggle
+local DelLabel = Instance.new("TextLabel")
+DelLabel.Parent = MainFrame
+DelLabel.Size = UDim2.new(1, -80, 0, 24)
+DelLabel.Position = UDim2.new(0, 10, 0, 350)
+DelLabel.BackgroundTransparency = 1
+DelLabel.Text = "Delete Client Updater"
+DelLabel.TextColor3 = Color3.fromRGB(200, 200, 200)
+DelLabel.TextSize = 13
+DelLabel.Font = Enum.Font.GothamMedium
+DelLabel.TextXAlignment = Enum.TextXAlignment.Left
+
+local DelToggle = Instance.new("TextButton")
+DelToggle.Parent = MainFrame
+DelToggle.Size = UDim2.new(0, 50, 0, 24)
+DelToggle.Position = UDim2.new(1, -60, 0, 350)
+DelToggle.BackgroundColor3 = Color3.fromRGB(0, 200, 50)
+DelToggle.Text = "ON"
+DelToggle.TextColor3 = Color3.fromRGB(255, 255, 255)
+DelToggle.TextSize = 12
+DelToggle.Font = Enum.Font.GothamBold
+DelToggle.BorderSizePixel = 0
+Instance.new("UICorner", DelToggle).CornerRadius = UDim.new(0, 4)
+DelToggle.MouseButton1Click:Connect(function()
+    Settings.DeleteClientUpdater = not Settings.DeleteClientUpdater
+    DelToggle.Text = Settings.DeleteClientUpdater and "ON" or "OFF"
+    DelToggle.BackgroundColor3 = Settings.DeleteClientUpdater
+        and Color3.fromRGB(0, 200, 50) or Color3.fromRGB(200, 50, 50)
+end)
+
+-- Status label
+local StatusLabel = Instance.new("TextLabel")
+StatusLabel.Parent = MainFrame
+StatusLabel.Size = UDim2.new(1, -20, 0, 22)
+StatusLabel.Position = UDim2.new(0, 10, 0, 384)
+StatusLabel.BackgroundTransparency = 1
+StatusLabel.Text = "Ready"
+StatusLabel.TextColor3 = Color3.fromRGB(150, 255, 150)
+StatusLabel.TextSize = 12
+StatusLabel.Font = Enum.Font.GothamMedium
+
+-- Start button
+local StartButton = Instance.new("TextButton")
+StartButton.Parent = MainFrame
+StartButton.Size = UDim2.new(1, -20, 0, 40)
+StartButton.Position = UDim2.new(0, 10, 1, -50)
+StartButton.BackgroundColor3 = Color3.fromRGB(0, 150, 200)
+StartButton.Text = "Start Farming"
+StartButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+StartButton.TextSize = 15
+StartButton.Font = Enum.Font.GothamBold
+StartButton.BorderSizePixel = 0
+Instance.new("UICorner", StartButton).CornerRadius = UDim.new(0, 8)
+
+-- ============================================
+-- FARMING LOGIC
+-- ============================================
+
+local farmingActive = false
+
+StartButton.MouseButton1Click:Connect(function()
+    if farmingActive then
+        StatusLabel.Text = "Already farming!"
+        return
+    end
+
+    farmingActive = true
+    StartButton.Visible = false
+    StatusLabel.TextColor3 = Color3.fromRGB(255, 255, 0)
+    StatusLabel.Text = "Starting..."
+
+    if Settings.DeleteClientUpdater then
+        pcall(function()
+            game.Players.LocalPlayer.PlayerGui.Events:ClearAllChildren()
+        end)
+    end
+
+    spawn(function()
+        while farmingActive do
+            wait()
+            pcall(function()
+                local Save = GetStats().Save
+                local numberOfPetsToBuy = Save.PetSlots - #Save.Pets
+                local toDeletePets = {}
+                local wentThrough = 0
+
+                if numberOfPetsToBuy > 0 then
+                    StatusLabel.Text = "Buying " .. numberOfPetsToBuy .. " (" .. Settings.Tier .. ")"
+                    for i = 1, numberOfPetsToBuy do
+                        spawn(function()
+                            local ok, r1, r2 = pcall(function()
+                                return workspace.__REMOTES.Game.Shop:InvokeServer("Buy", "Eggs", Settings.Tier)
+                            end)
+                            -- remote returns (_, pet) so after pcall: ok, r1=_, r2=pet
+                            local pet = r2
+                            if ok and pet and pet[1] and pet[1][1] then
+                                if not isWhitelisted(tonumber(pet[1][1].n)) then
+                                    table.insert(toDeletePets, pet[1][1].id)
+                                end
+                            end
+                            wentThrough = wentThrough + 1
+                        end)
+                    end
+
+                    repeat wait() until wentThrough >= numberOfPetsToBuy
+
+                    if #toDeletePets > 0 then
+                        StatusLabel.Text = "Deleting " .. #toDeletePets .. " junk pets..."
+                        workspace.__REMOTES.Game.Inventory:InvokeServer("MultiDelete", toDeletePets)
+                    end
+
+                    StatusLabel.Text = "Farming - " .. Settings.Tier
+                    StatusLabel.TextColor3 = Color3.fromRGB(0, 255, 0)
+                end
+            end)
+        end
+    end)
+end)
+
+StatusLabel.Text = "Ready - click Start"
